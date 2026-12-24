@@ -157,14 +157,14 @@
       h('li', {}, '美濃囲い・矢倉・舟囲いの崩し方'), h('li', {}, '寄せの手筋（玉は下段に落とす、玉は包むように寄せる など）'),
       h('li', {}, '1手詰・3手詰の練習'), h('li', {}, '「詰めろ」と「必至」、攻め合いの速度の考え方')),
     h('p', { class: 'muted', style: 'margin:.5rem 0 0' }, '寄せの基本形の「頭金」と「腹銀」だけは、「定跡」タブの手筋辞典で先に見られます。'))];
-  function nextTask() {
+  function nextTask(skip) { // skip＝いま終えたライン。同じ章に他の未習得があれば、続けて同じものは出さない
     const now = Date.now() / 1000, r = l => rec(l.id);
     const byNeed = (a, b) => r(a).box - r(b).box || r(a).due - r(b).due;
     const isDue = l => r(l).seen && r(l).due <= now && r(l).box < 5;
     const chap = DATA.chapters.find(c => LINES.some(l => l.chapter === c.id && !mastered(l)));
     const oldDue = LINES.filter(l => mastered(l) && isDue(l)).sort(byNeed)[0]; // 習得済みラインの長期復習
     if (!chap) return oldDue ? { line: oldDue, mode: 'drill', label: '復習: ' + oldDue.title } : { line: null, mode: 'mix', label: 'ランダム実戦で総仕上げ' };
-    const ls = LINES.filter(l => l.chapter === chap.id && !mastered(l)), where = '【' + chap.title + '】';
+    const all = LINES.filter(l => l.chapter === chap.id && !mastered(l)), rest = all.filter(l => l.id !== skip), ls = rest.length ? rest : all, where = '【' + chap.title + '】';
     const due = ls.filter(isDue).sort(byNeed)[0];
     if (due) return { line: due, mode: 'drill', chap, label: where + '復習: ' + due.title };
     if (oldDue) return { line: oldDue, mode: 'drill', chap, label: '前の章の復習: ' + oldDue.title };
@@ -675,7 +675,7 @@
     if (clean) { r.clean++; r.box = Math.min(5, r.box + 1); } else if (T.miss >= 3) r.box = Math.max(0, r.box - 1);
     r.due = r.last + INTERVALS[r.box];
     save();
-    T.msg = (clean ? 'ノーミスです！ すごいっ♪ 習熟度が1つ上がりましたよ。' : '最後まで指せましたね！ ミスは ' + T.miss + ' 回' + (T.hinted ? '（ヒント使用）' : '') + 'でした。ノーミスで通せると習熟度が上がりますよ。') + (T.mix ? ' 今のは「' + T.line.title + '」でした。' : '');
+    T.msg = (clean ? 'ノーミスです！ すごいっ♪ 習熟度が1つ上がりましたよ。' + (r.box >= MASTER_BOX ? (r.box === MASTER_BOX ? 'この定跡は習得です！' : '') : '習得まで、ノーミスであと' + (MASTER_BOX - r.box) + '回です。') : '最後まで指せましたね！ ミスは ' + T.miss + ' 回' + (T.hinted ? '（ヒント使用）' : '') + 'でした。' + (r.box >= MASTER_BOX ? 'ノーミスで通せると習熟度が上がりますよ。' : 'ヒントなし・ノーミスで' + (MASTER_BOX - r.box) + '回通すと習得になります。それまで同じ章の定跡がくり返し出ますよ。')) + (T.mix ? ' 今のは「' + T.line.title + '」でした。' : '');
     T.praise = null;
     T.msgCls = clean ? 'ok' : 'ng';
     renderTrain();
@@ -832,7 +832,7 @@
         h('button', { class: 'btn', onclick: () => go(l.start || 0) }, '分岐点へ'),
         T.ply === n ? h('button', { class: 'btn primary', onclick: () => openLine(l.id, 'drill') }, 'このラインを練習 ▶') : null)
       : h('div', { class: 'row' },
-        T.done ? h('button', { class: 'btn primary', onclick: () => T.mix ? startMix() : startTask(nextTask()) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶') : null,
+        T.done ? h('button', { class: 'btn primary', onclick: () => T.mix ? startMix() : startTask(nextTask(l.id)) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶') : null,
         T.done ? h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度') : null,
         !T.done ? h('button', { class: 'btn', onclick: () => { T.hinted = true; const e = l.mvs[T.ply]; T.hintSq = [e.drop ? null : e.from, e.to]; T.msg = 'ヒントです。ここは ' + l.jp[T.ply] + ' ですよ。'; T.praise = null; T.msgCls = ''; renderTrain(); }, disabled: !userTurn() }, 'ヒント') : null,
         !T.mix ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null);
@@ -855,7 +855,7 @@
           h('button', { class: 'btn', onclick: back, disabled: T.ply === 0 }, '◀ 戻る'),
           T.ply === n ? h('button', { class: 'btn primary grow', onclick: () => openLine(l.id, 'drill') }, '練習する ▶') : h('button', { class: 'btn grow', onclick: () => go(T.ply + 1) }, '進める ▶')]
         : T.done
-          ? [h('button', { class: 'btn primary grow', onclick: () => T.mix ? startMix() : startTask(nextTask()) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶'), h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度')]
+          ? [h('button', { class: 'btn primary grow', onclick: () => T.mix ? startMix() : startTask(nextTask(l.id)) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶'), h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度')]
           : [h('button', { class: 'btn grow', onclick: hint, disabled: !userTurn() }, '💡 ヒント')];
       const msg = T.count
         ? h('div', { class: 'st-msg' }, h('div', { class: 'bubble st-count' }, (c => [c[0], c[2], c[1]])([...countBox.children]),
