@@ -128,8 +128,14 @@
 
   /* ---------- 画面切替 ---------- */
   let view = 'home';
+  // スマホ幅では、盤面タブを「1画面におさまる」専用レイアウトにする
+  const PHONE = window.matchMedia('(max-width: 560px)');
+  PHONE.addEventListener('change', () => { if (view === 'train') renderTrain(); });
+  window.addEventListener('resize', () => document.documentElement.style.setProperty('--hh', $('header.top').offsetHeight + 'px'));
   function show(v) {
     view = v;
+    document.body.classList.toggle('train-on', v === 'train');
+    document.documentElement.style.setProperty('--hh', $('header.top').offsetHeight + 'px');
     document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'view-' + v));
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
     ({ home: renderHome, forms: renderForms, lines: renderLines, tree: renderTree, train: renderTrain, help: renderHelp })[v]();
@@ -770,7 +776,7 @@
     const wrap = h('div', { class: 'board-wrap' + (fl ? ' flip' : '') }, handEl(pos, fl ? S.B : S.W),
       h('div', { class: 'bgrid' }, coordsEl(), h('span', {}), board, h('div', { class: 'ranks r9' }, rankList(9).map(r => h('span', {}, S.KAN[r])))), handEl(pos, fl ? S.W : S.B),
       h('div', { class: 'row sp', style: 'margin-top:6px' },
-        h('button', { class: 'btn sm' + (T.count ? ' active' : ''), title: 'マスに利いている駒の数をくらべる', onclick: () => { T.count = !T.count; T.sel = null; if (T.count && !T.countSq) T.countSq = { f: 4, r: 4 }; renderTrain(); } }, T.count ? '🔢 数えるのをやめる' : '🔢 利きを数える'),
+        h('button', { class: 'btn sm' + (T.count ? ' active' : ''), title: 'マスに利いている駒の数をくらべる', onclick: () => { T.count = !T.count; T.sel = null; if (T.count && !T.countSq) T.countSq = { f: 4, r: 4 }; renderTrain(); if (PHONE.matches) window.scrollTo(0, 0); } }, T.count ? '🔢 数えるのをやめる' : '🔢 利きを数える'),
         flipBtn(renderTrain)));
     const names = a => a.length ? a.map(x => S.pieceName(x.pc)).join('・') : 'なし';
     const sqName = q => q.f + S.KAN[q.r];
@@ -839,6 +845,43 @@
         fx.live ? marksEl(form) : h('div', { class: 'muted' }, vt(form.catch)),
         h('div', { class: 'word' }, '合言葉：' + form.word));
     const title = T.mix && !T.done ? 'ランダム実戦（どの変化かは秘密）' : l.title;
+    if (PHONE.matches) { // スマホ：上から 題名／駒台／盤／駒台／飛鳥の解説／操作ボタン を1画面に固定。残りは「くわしく」の下に置く
+      const [handTop, bgrid, handBot, tools] = wrap.children;
+      handTop.classList.add('st-hand', 'top'); handBot.classList.add('st-hand');
+      const more = () => { const m = $('#st-more'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      const hint = () => { T.hinted = true; const e = l.mvs[T.ply]; T.hintSq = [e.drop ? null : e.from, e.to]; T.msg = 'ヒントです。ここは ' + l.jp[T.ply] + ' ですよ。'; T.praise = null; T.msgCls = ''; renderTrain(); };
+      const acts = T.mode === 'study'
+        ? [h('button', { class: 'btn', onclick: () => go(0), disabled: T.ply === 0, 'aria-label': '最初に戻る' }, '⏮'),
+          h('button', { class: 'btn', onclick: back, disabled: T.ply === 0 }, '◀ 戻る'),
+          T.ply === n ? h('button', { class: 'btn primary grow', onclick: () => openLine(l.id, 'drill') }, '練習する ▶') : h('button', { class: 'btn grow', onclick: () => go(T.ply + 1) }, '進める ▶')]
+        : T.done
+          ? [h('button', { class: 'btn primary grow', onclick: () => T.mix ? startMix() : startTask(nextTask()) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶'), h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度')]
+          : [h('button', { class: 'btn grow', onclick: hint, disabled: !userTurn() }, '💡 ヒント')];
+      const msg = T.count
+        ? h('div', { class: 'st-msg' }, h('div', { class: 'bubble st-count' }, (c => [c[0], c[2], c[1]])([...countBox.children]),
+          h('div', { class: 'muted' }, '調べたいマスをタップ。'), h('button', { class: 'btn sm', style: 'margin-top:4px', onclick: () => { T.count = false; renderTrain(); } }, '数えるのをやめる')))
+        : h('div', { class: 'st-msg' }, sensei(mood,
+          guide ? h('div', { class: 'guide' }, T.ply === n ? 'ここまでです。次は「練習」で、ガイドなしで指してみましょう♪' : pos.turn === ME() ? '次の一手：' + l.jp[T.ply] + (l.mvs[T.ply].drop ? '（持ち駒を選んで、光っているマスへ）' : '（光っている駒を、光っているマスへ）') : '相手の手を見てみましょう…') : null,
+          T.praise && !T.msg ? h('div', { class: 'praise' }, T.praise) : null,
+          note ? h('div', { class: noteCls, style: 'white-space:pre-line' }, rich(note)) : null,
+          T.ply === n && l.verdict ? h('div', { class: 'muted', style: 'margin-top:4px' }, rich('結論：' + l.verdict)) : null,
+          matEl));
+      el.append(h('div', { class: 'stage' },
+        h('div', { class: 'st-top' }, h('b', { class: 'st-title' }, title),
+          h('div', { class: 'seg' }, h('button', { class: T.mode === 'study' ? 'on' : '', onclick: () => openLine(l.id, 'study') }, 'ガイド'), h('button', { class: T.mode === 'drill' ? 'on' : '', onclick: () => openLine(l.id, 'drill') }, '練習'))),
+        h('div', { class: 'st-prog' }, h('div', { class: 'bar' }, h('i', { style: 'width:' + (T.ply / n * 100) + '%' })), h('span', { class: 'prog-mini' }, T.ply + ' / ' + n + ' 手' + (T.mode === 'drill' ? '　ミス ' + T.miss : ''))),
+        handTop, h('div', { class: 'st-board' }, bgrid), handBot, msg,
+        h('div', { class: 'st-acts' }, acts, h('button', { class: 'btn', onclick: more }, 'くわしく ▾'))),
+        h('div', { class: 'st-more', id: 'st-more' },
+          T.mix && !T.done ? null : h('div', { class: 'row', style: 'gap:4px' }, badges(l), dots(l)),
+          tools, formBox, goalBox,
+          T.mode === 'study' ? h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { go(l.start || 0); window.scrollTo(0, 0); } }, '分岐点へ移動'))
+            : !T.mix ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null,
+          T.ply === n ? evalBox(l) : null,
+          h('h4', { style: 'margin:10px 0 6px;font-size:.85rem' }, '棋譜（赤字＝急所の一手）'), kifu,
+          h('button', { class: 'btn sm', style: 'margin-top:10px', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, '▴ 盤面に戻る')));
+      return;
+    }
     const panel = h('div', { class: 'panel card', style: 'margin:0' },
       h('div', { class: 'row sp' }, h('h3', {}, title),
         h('div', { class: 'seg' }, h('button', { class: T.mode === 'study' ? 'on' : '', onclick: () => openLine(l.id, 'study') }, 'ガイド'), h('button', { class: T.mode === 'drill' ? 'on' : '', onclick: () => openLine(l.id, 'drill') }, '練習'))),

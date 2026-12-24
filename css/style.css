@@ -165,3 +165,27 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:360px){#tabs button{padding:8px 3px;font-size:.76rem}}
 /* iPhone の Safari は画面上端をページの背景色でぼかす。上端を見出しと同じ濃い色にして、見出しの文字がかすまないようにする */
 html{background:#2b2622}body{min-height:100vh;min-height:100dvh}
+/* ===== スマホ：盤面タブを1画面におさめる ===== */
+@media(max-width:560px){
+body.train-on .brand,body.train-on footer{display:none}
+body.train-on .top{padding-top:calc(2px + env(safe-area-inset-top) * 1.15);padding-bottom:2px}
+body.train-on main{padding:0 6px}
+.stage{height:calc(100dvh - var(--hh,44px));display:flex;flex-direction:column;gap:3px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.st-top{display:flex;align-items:center;gap:8px;flex:none}
+.st-title{flex:1;min-width:0;font-size:.82rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-top .seg button{padding:5px 10px;font-size:.8rem}
+.st-prog{display:flex;align-items:center;gap:8px;flex:none}.st-prog .bar{flex:1;height:5px}.st-prog .prog-mini{font-size:.68rem;white-space:nowrap;margin:0}
+.stage .hand{flex:none;margin:0!important;min-height:30px;padding:1px 6px;flex-direction:row!important}.stage .hand.top{flex-direction:row-reverse!important}
+.stage .hand .hp{width:27px;height:30px}
+.st-board{flex:0 1 calc(108vw + 10px);min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+.st-board .bgrid{width:min(100cqw,calc((100cqh - 22px) / 1.085))}
+.st-msg{flex:1 1 84px;min-height:78px;overflow:hidden;display:flex}
+.st-msg .sensei{margin:0;gap:6px;flex:1;min-height:0;align-items:stretch}
+.st-msg .sensei .ava{flex:0 0 46px;width:46px;height:50px;border-radius:10px;border-width:1px}
+.st-msg .bubble{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:5px 9px;font-size:.84rem;line-height:1.45;border-width:1px;user-select:text;-webkit-user-select:text}
+.st-msg .bubble:before{top:16px;width:10px;height:10px;left:-6px;border-width:1px}
+.st-msg .bubble .who{display:none}.st-msg .bubble .guide{margin:0 0 4px;padding:3px 8px;font-size:.8rem;border-radius:8px}.st-msg .mat{margin:4px 0 0;font-size:.76rem}
+.st-msg .st-count{flex:1;font-size:.8rem}.st-msg .st-count:before{display:none}
+.st-acts{display:flex;gap:5px;flex:none}.st-acts .btn{padding:9px 10px;font-size:.84rem;white-space:nowrap}.st-acts .grow{flex:1}
+.st-more{padding:10px 2px 24px;display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);margin-top:6px}
+}
