@@ -777,7 +777,7 @@
       h('div', { class: 'bgrid' }, coordsEl(), h('span', {}), board, h('div', { class: 'ranks r9' }, rankList(9).map(r => h('span', {}, S.KAN[r])))), handEl(pos, fl ? S.W : S.B),
       h('div', { class: 'row sp', style: 'margin-top:6px' },
         h('button', { class: 'btn sm' + (T.count ? ' active' : ''), title: 'マスに利いている駒の数をくらべる', onclick: () => { T.count = !T.count; T.sel = null; if (T.count && !T.countSq) T.countSq = { f: 4, r: 4 }; renderTrain(); if (PHONE.matches) window.scrollTo(0, 0); } }, T.count ? '🔢 数えるのをやめる' : '🔢 利きを数える'),
-        flipBtn(renderTrain)));
+        flipBtn(() => { renderTrain(); if (PHONE.matches) window.scrollTo(0, 0); })));
     const names = a => a.length ? a.map(x => S.pieceName(x.pc)).join('・') : 'なし';
     const sqName = q => q.f + S.KAN[q.r];
     const countBox = !T.count ? null : h('div', { class: 'countbox' },

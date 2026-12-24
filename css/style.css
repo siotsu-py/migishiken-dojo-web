@@ -168,7 +168,7 @@ html{background:#2b2622}body{min-height:100vh;min-height:100dvh}
 /* ===== スマホ：盤面タブを1画面におさめる ===== */
 @media(max-width:560px){
 body.train-on .brand,body.train-on footer{display:none}
-body.train-on .top{padding-top:calc(2px + env(safe-area-inset-top) * 1.15);padding-bottom:2px}
+body.train-on .top{padding-top:calc(2px + env(safe-area-inset-top) * 1.4);padding-bottom:2px}
 body.train-on main{padding:0 6px}
 .stage{height:calc(100dvh - var(--hh,44px));display:flex;flex-direction:column;gap:3px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));box-sizing:border-box;user-select:none;-webkit-user-select:none}
 .st-top{display:flex;align-items:center;gap:8px;flex:none}
