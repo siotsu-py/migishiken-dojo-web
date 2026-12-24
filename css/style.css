@@ -175,7 +175,7 @@ body.train-on main{padding:0 6px}
 .st-title{flex:1;min-width:0;font-size:.82rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .st-top .seg button{padding:5px 10px;font-size:.8rem}
 .st-prog{display:flex;align-items:center;gap:8px;flex:none}.st-prog .bar{flex:1;height:5px}.st-prog .prog-mini{font-size:.68rem;white-space:nowrap;margin:0}
-.stage .hand{flex:none;margin:0!important;min-height:30px;padding:1px 6px;flex-direction:row!important}.stage .hand.top{flex-direction:row-reverse!important}
+.stage .hand{flex:none;margin:0!important;min-height:30px;padding:1px 6px;flex-direction:row!important}.stage .hand.st-hand-top{flex-direction:row-reverse!important}
 .stage .hand .hp{width:27px;height:30px}
 .st-board{flex:0 1 calc(108vw + 10px);min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .st-board .bgrid{width:min(100cqw,calc((100cqh - 22px) / 1.085))}

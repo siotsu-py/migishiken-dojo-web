@@ -847,7 +847,7 @@
     const title = T.mix && !T.done ? 'ランダム実戦（どの変化かは秘密）' : l.title;
     if (PHONE.matches) { // スマホ：上から 題名／駒台／盤／駒台／飛鳥の解説／操作ボタン を1画面に固定。残りは「くわしく」の下に置く
       const [handTop, bgrid, handBot, tools] = wrap.children;
-      handTop.classList.add('st-hand', 'top'); handBot.classList.add('st-hand');
+      handTop.classList.add('st-hand', 'st-hand-top'); handBot.classList.add('st-hand');
       const more = () => { const m = $('#st-more'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       const hint = () => { T.hinted = true; const e = l.mvs[T.ply]; T.hintSq = [e.drop ? null : e.from, e.to]; T.msg = 'ヒントです。ここは ' + l.jp[T.ply] + ' ですよ。'; T.praise = null; T.msgCls = ''; renderTrain(); };
       const acts = T.mode === 'study'
@@ -866,7 +866,7 @@
           note ? h('div', { class: noteCls, style: 'white-space:pre-line' }, rich(note)) : null,
           T.ply === n && l.verdict ? h('div', { class: 'muted', style: 'margin-top:4px' }, rich('結論：' + l.verdict)) : null,
           matEl));
-      el.append(h('div', { class: 'stage' },
+      el.append(h('div', { class: 'stage' + (fl ? ' flip' : '') },
         h('div', { class: 'st-top' }, h('b', { class: 'st-title' }, title),
           h('div', { class: 'seg' }, h('button', { class: T.mode === 'study' ? 'on' : '', onclick: () => openLine(l.id, 'study') }, 'ガイド'), h('button', { class: T.mode === 'drill' ? 'on' : '', onclick: () => openLine(l.id, 'drill') }, '練習'))),
         h('div', { class: 'st-prog' }, h('div', { class: 'bar' }, h('i', { style: 'width:' + (T.ply / n * 100) + '%' })), h('span', { class: 'prog-mini' }, T.ply + ' / ' + n + ' 手' + (T.mode === 'drill' ? '　ミス ' + T.miss : ''))),
