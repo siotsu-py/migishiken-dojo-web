@@ -1,0 +1,11 @@
+{
+  "name": "migishiken-dojo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "右四間飛車の定跡を10時間で習得するための将棋練習アプリ",
+  "scripts": {
+    "test": "node tests/validate.js",
+    "start": "python -m http.server 8000"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "右四間飛車道場",
+  "short_name": "右四間道場",
+  "description": "右四間飛車の定跡を、相手の戦法別の分岐で覚える将棋練習アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2622",
+  "theme_color": "#2b2622",
+  "lang": "ja",
+  "icons": [
+    { "src": "assets/icon/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
