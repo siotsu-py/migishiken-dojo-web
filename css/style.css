@@ -159,7 +159,9 @@ ul.plain{margin:0 0 .6rem;padding-left:1.2rem;font-size:.92rem}ul.plain li{margi
 .omap-row .me{font-weight:700}.omap-row.todo .me{font-weight:400;color:var(--muted,#8a7f72)}
 @media(max-width:640px){.omap-row{grid-template-columns:1fr auto}.omap-row .op{grid-column:1/-1}}
 .todo-card{border-style:dashed;opacity:.9}
-.top{padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+.top{padding-top:calc(8px + env(safe-area-inset-top) * 1.4);padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
 body{padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{white-space:nowrap}
 @media(max-width:360px){#tabs button{padding:8px 3px;font-size:.76rem}}
+/* iPhone の Safari は画面上端をページの背景色でぼかす。上端を見出しと同じ濃い色にして、見出しの文字がかすまないようにする */
+html{background:#2b2622}body{min-height:100vh;min-height:100dvh}
