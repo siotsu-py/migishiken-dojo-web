@@ -360,3 +360,7 @@ repeating-linear-gradient(89deg,rgba(255,238,180,0) 0,rgba(255,238,180,.2) 2px,r
 html[data-theme=dark] .ttl-mode{color:#143129}
 @keyframes introIn{from{opacity:0}to{opacity:1}}@keyframes introPop{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.ttl,.ttl-box{animation:none}}
+/* 星・合格・試験 */
+.stars{display:inline-flex;gap:1px;vertical-align:middle;font-size:.85rem;line-height:1}.stars i{font-style:normal;color:var(--hair);text-shadow:1px 1px 1px var(--sl),-1px -1px 1px var(--sd)}.stars i.f{color:#e0a92e;text-shadow:none}
+.badge.pass,html[data-theme=dark] .badge.pass{background:var(--mint);color:#fff;box-shadow:none;font-weight:700}html[data-theme=dark] .badge.pass{color:#143129}
+.btn.exam{color:var(--mint-d);font-weight:700}

@@ -46,8 +46,13 @@
   const rec = id => store.lines[id] || (store.lines[id] = { box: 0, seen: false, runs: 0, clean: 0, miss: 0, last: 0, due: 0 });
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const totalSec = () => Object.values(store.time).reduce((a, b) => a + b, 0);
-  const lineScore = l => { const r = rec(l.id); return Math.max(r.seen ? 0.1 : 0, Math.min(r.box, MASTER_BOX) / MASTER_BOX); };
-  const mastered = l => rec(l.id).box >= MASTER_BOX;
+  // 星：ガイドを最後まで＝★1、練習をクリア＝★2、ノーミス・ヒントなしでクリア＝★3（いちばん良かった回で決まる）
+  const stars = l => { const r = rec(l.id); return r.clean > 0 ? 3 : r.runs > 0 ? 2 : r.seen ? 1 : 0; };
+  const passed = cid => !!(store.exam && store.exam[cid]); // 章の試験に合格したか
+  const chapLines = cid => LINES.filter(l => l.chapter === cid);
+  const chapDone = cid => passed(cid) || chapLines(cid).every(l => stars(l) >= 3);
+  const mastered = l => stars(l) >= 3 || passed(l.chapter);
+  const lineScore = l => mastered(l) ? 1 : stars(l) / 3;
   const fmtTime = s => { const m = Math.floor(s / 60); return m >= 60 ? Math.floor(m / 60) + '時間' + String(m % 60).padStart(2, '0') + '分' : m + '分'; };
 
   /* ---------- 盤の向き（自分＝先手の視点／相手＝後手の視点） ---------- */
@@ -156,7 +161,7 @@
   $('#tabs').addEventListener('click', e => { if (e.target.dataset.view) show(e.target.dataset.view); });
 
   /* ---------- 次にやること ---------- */
-  // 章ごとに仕上げる：いまの章（未習得のラインが残る最初の章）を全部 ●3 にするまで、次の章の新しい定跡は出さない
+  // 次にやること：まだ見ていない定跡を章の順にガイドで → 全部見たら星の少ない定跡の練習 → 最後はランダム実戦
   const GROUPS = [['joban', '序盤・基本編：右四間飛車（目安10時間）'], ['oyo', '序盤・応用編：その他の相手と後手番'], ['chuban', '中盤：仕掛けたあとの攻め方']];
   const chapGroup = c => c.stage === 'chuban' ? 'chuban' : c.bonus ? 'oyo' : 'joban';
   const chapGroups = () => GROUPS.map(([k, name]) => [name, DATA.chapters.filter(c => chapGroup(c) === k)]).filter(g => g[1].length);
@@ -168,21 +173,16 @@
       h('li', {}, '美濃囲い・矢倉・舟囲いの崩し方'), h('li', {}, '寄せの手筋（玉は下段に落とす、玉は包むように寄せる など）'),
       h('li', {}, '1手詰・3手詰の練習'), h('li', {}, '「詰めろ」と「必至」、攻め合いの速度の考え方')),
     h('p', { class: 'muted', style: 'margin:.5rem 0 0' }, '寄せの基本形の「頭金」と「腹銀」だけは、「定跡」タブの手筋辞典で先に見られます。'))];
-  function nextTask(skip) { // skip＝いま終えたライン。同じ章に他の未習得があれば、続けて同じものは出さない
-    const now = Date.now() / 1000, r = l => rec(l.id);
-    const byNeed = (a, b) => r(a).box - r(b).box || r(a).due - r(b).due;
-    const isDue = l => r(l).seen && r(l).due <= now && r(l).box < 5;
-    const chap = DATA.chapters.find(c => LINES.some(l => l.chapter === c.id && !mastered(l)));
-    const oldDue = LINES.filter(l => mastered(l) && isDue(l)).sort(byNeed)[0]; // 習得済みラインの長期復習
-    if (!chap) return oldDue ? { line: oldDue, mode: 'drill', label: '復習: ' + oldDue.title } : { line: null, mode: 'mix', label: 'ランダム実戦で総仕上げ' };
-    const all = LINES.filter(l => l.chapter === chap.id && !mastered(l)), rest = all.filter(l => l.id !== skip), ls = rest.length ? rest : all, where = '【' + chap.title + '】';
-    const due = ls.filter(isDue).sort(byNeed)[0];
-    if (due) return { line: due, mode: 'drill', chap, label: where + '復習: ' + due.title };
-    if (oldDue) return { line: oldDue, mode: 'drill', chap, label: '前の章の復習: ' + oldDue.title };
-    const unseen = ls.find(l => !r(l).seen);
-    if (unseen) return { line: unseen, mode: 'study', chap, label: where + '新しい定跡: ' + unseen.title };
-    const early = ls.slice().sort(byNeed)[0]; // 復習時刻の前でも、同じ章を続けて仕上げる
-    return { line: early, mode: 'drill', chap, label: where + '仕上げの練習: ' + early.title };
+  function nextTask(skip) { // skip＝いま終えたライン（続けて同じものは出さない）
+    const open = DATA.chapters.filter(c => !passed(c.id));
+    for (const c of open) { // まだ見ていない定跡があれば、章の順にガイドから
+      const l = chapLines(c.id).find(x => stars(x) === 0);
+      if (l) return { line: l, mode: 'study', chap: c, label: '【' + c.title + '】新しい定跡: ' + l.title };
+    }
+    const left = open.flatMap(c => chapLines(c.id)).filter(l => stars(l) < 3), rest = left.filter(l => l.id !== skip);
+    const l = (rest.length ? rest : left).slice().sort((a, b) => stars(a) - stars(b))[0];
+    if (l) return { line: l, mode: 'drill', chap: DATA.chapters.find(c => c.id === l.chapter), label: '星を増やす練習: ' + l.title };
+    return { line: null, mode: 'mix', label: 'ランダム実戦で総仕上げ' };
   }
   function startTask(t) {
     if (t.mode === 'mix') return startMix();
@@ -190,7 +190,8 @@
   }
 
   /* ---------- 進捗ダッシュボード ---------- */
-  const dots = l => { const b = rec(l.id).box; return h('span', { class: 'dots', title: '習熟度 ' + b + '/5' }, [1, 2, 3, 4, 5].map(i => h('i', { class: i <= b ? 'f' : '' }))); };
+  const dots = l => { const b = stars(l); return h('span', { class: 'stars', title: '星 ' + b + '/3' }, [1, 2, 3].map(i => h('i', { class: i <= b ? 'f' : '' }, '★'))); };
+  const examBtn = c => h('button', { class: 'btn sm' + (passed(c.id) ? '' : ' exam'), onclick: () => startExam(c) }, passed(c.id) ? '試験をもう一度' : '📝 試験を受ける');
   const badges = l => [
     l.side === 'gote' ? h('span', { class: 'badge gote' }, '後手番') : null,
     h('span', { class: 'badge b' }, '対' + (l.form ? l.form.short : l.opponent)),
@@ -216,7 +217,7 @@
     el.append(h('div', { class: 'card' },
       h('div', { class: 'row sp' },
         sensei(homeGreet.mood, h('div', {}, homeGreet.text), h('div', { class: 'muted', style: 'margin-top:4px' }, '次にやること：' + t.label),
-          t.chap ? h('div', { class: 'muted' }, 'この章を習得（全ライン●3つ）したら次の章へ進みます。あと ' + LINES.filter(l => l.chapter === t.chap.id && !mastered(l)).length + ' ライン') : null),
+          h('div', { class: 'muted' }, '★1 ガイドを最後まで／★2 練習をクリア／★3 ノーミスでクリア。章の試験はいつでも受けられて、通ればその章は合格です。')),
         h('button', { class: 'btn primary big', onclick: () => startTask(t) }, t.mode === 'study' ? 'ガイド付きで指す ▶' : t.mode === 'drill' ? '復習する ▶' : '実戦する ▶'))));
 
     el.append(h('details', Object.assign({ class: 'card intro' }, LINES.some(l => rec(l.id).seen) ? {} : { open: '' }),
@@ -234,7 +235,7 @@
       h('div', { class: 'stat' }, h('div', { class: 'ring', style: '--p:' + tPct.toFixed(1) + ';--c:var(--gold)' }, h('div', {}, (sec / 3600).toFixed(1) + 'h', h('small', {}, '/ ' + DATA.goalHours + '時間'))), h('div', { class: 'lbl' }, '総学習時間 ' + fmtTime(sec))),
       h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtTime(store.time[today()] || 0)), h('div', { class: 'lbl' }, '今日の学習'), h('div', { class: 'num', style: 'margin-top:8px' }, streak + '日'), h('div', { class: 'lbl' }, '連続学習')),
       h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtTime(Math.max(0, GOAL_SEC - sec))), h('div', { class: 'lbl' }, '目標まで残り'),
-        h('div', { class: 'num', style: 'margin-top:8px' }, String(LINES.filter(l => rec(l.id).seen && rec(l.id).due <= Date.now() / 1000 && rec(l.id).box < 5).length)), h('div', { class: 'lbl' }, '復習待ちライン'))));
+        h('div', { class: 'num', style: 'margin-top:8px' }, LINES.reduce((a, l) => a + stars(l), 0) + ' / ' + LINES.length * 3), h('div', { class: 'lbl' }, '集めた星 ★'))));
 
     // 10時間ロードマップ
     const colors = ['#8a6d3b', '#2f6f5e', '#b8402a', '#3a5a8c', '#7a4a8c', '#56616b'];
@@ -254,10 +255,11 @@
       const p = ls.length ? ls.reduce((a, l) => a + lineScore(l), 0) / ls.length * 100 : 0;
       const ts = ls.reduce((a, l) => a + (store.lineTime[l.id] || 0), 0);
       return h('div', { class: 'card', style: 'margin:0' },
-        h('div', { class: 'chap-head' }, h('h3', {}, c.title), h('span', { class: 'muted' }, ls.filter(mastered).length + '/' + ls.length + ' 習得')),
+        h('div', { class: 'chap-head' }, h('h3', {}, c.title), chapDone(c.id) ? h('span', { class: 'badge pass' }, '合格') : h('span', { class: 'muted' }, '★ ' + ls.reduce((a, l) => a + stars(l), 0) + ' / ' + ls.length * 3)),
         h('p', { class: 'muted', style: 'margin:.3rem 0 .6rem' }, c.desc),
         h('div', { class: 'row sp muted' }, h('span', {}, '習得度'), h('span', {}, Math.round(p) + '%')), h('div', { class: 'bar' }, h('i', { style: 'width:' + p + '%' })),
-        h('div', { class: 'row sp muted', style: 'margin-top:6px' }, h('span', {}, '学習時間'), h('span', {}, fmtTime(ts) + ' / 目安 ' + fmtTime(c.hours * 3600))), h('div', { class: 'bar t' }, h('i', { style: 'width:' + Math.min(100, ts / (c.hours * 3600) * 100) + '%' })));
+        h('div', { class: 'row sp muted', style: 'margin-top:6px' }, h('span', {}, '学習時間'), h('span', {}, fmtTime(ts) + ' / 目安 ' + fmtTime(c.hours * 3600))), h('div', { class: 'bar t' }, h('i', { style: 'width:' + Math.min(100, ts / (c.hours * 3600) * 100) + '%' })),
+        h('div', { class: 'row', style: 'margin-top:10px' }, examBtn(c)));
     })));
     el.append(...endgameCard());
 
@@ -489,7 +491,7 @@
   function renderLines() {
     const el = $('#view-lines'); el.innerHTML = '';
     el.append(h('div', { class: 'card' }, h('div', { class: 'row sp' },
-      h('div', {}, h('h2', {}, '定跡一覧'), h('p', { class: 'muted', style: 'margin:0' }, 'まず「ガイド」で光るマスに従って自分で指しながら意味を理解 →「練習」でガイドなしで指す。ミスなしで通すと習熟度が上がり、●3つで習得です。')),
+      h('div', {}, h('h2', {}, '定跡一覧'), h('p', { class: 'muted', style: 'margin:0' }, 'まず「ガイド」で光るマスに従って自分で指しながら意味を理解 →「練習」でガイドなしで指す。星は ★1 ガイドを最後まで／★2 練習をクリア／★3 ノーミスでクリア。章ごとの「試験」はいつでも受けられ、通ればその章は合格です。')),
       h('button', { class: 'btn primary', onclick: startMix }, 'ランダム実戦 ▶'))));
     // 序盤マップ：相手の出方 → どの定跡を開くか（未収録のものも正直に載せる）
     const MAP = [
@@ -566,7 +568,7 @@
     for (const [gname, cs] of chapGroups()) { el.append(h('h3', { class: 'sec' }, gname)); if (cs[0].stage === 'chuban') el.append(tesujiCard()); for (const c of cs) {
       const ls = LINES.filter(l => l.chapter === c.id);
       el.append(h('div', { class: 'card' },
-        h('div', { class: 'chap-head' }, h('h3', {}, c.title), h('span', { class: 'muted' }, '目安 ' + c.hours + '時間')),
+        h('div', { class: 'chap-head' }, h('h3', {}, c.title), h('span', { class: 'row', style: 'gap:8px' }, chapDone(c.id) ? h('span', { class: 'badge pass' }, '合格') : null, h('span', { class: 'muted' }, '目安 ' + c.hours + '時間'), examBtn(c))),
         h('p', { class: 'muted', style: 'margin:.2rem 0 .4rem' }, rich(c.desc)),
         ls.map(l => h('div', { class: 'line-item' },
           h('div', {}, h('h4', {}, l.title, ' ', dots(l)), h('div', { class: 'row', style: 'gap:4px;margin-top:3px' }, badges(l)), h('p', {}, rich(l.summary))),
@@ -587,7 +589,7 @@
       l.usi.forEach((u, i) => { if (!n.kids.has(u)) n.kids.set(u, { kids: new Map(), lines: [], jp: l.jp[i], ply: i + 1 }); n = n.kids.get(u); n.lines.push(l); });
       n.leaf = l;
     }
-    const lv = l => { const b = rec(l.id).box; return b >= MASTER_BOX ? 3 : b >= 1 ? 2 : rec(l.id).seen ? 1 : 0; };
+    const lv = l => mastered(l) ? 3 : stars(l);
     const leafEl = l => h('span', { class: 'leaf lv' + lv(l), onclick: () => openLine(l.id, rec(l.id).seen ? 'drill' : 'study') },
       l.title, h('span', { class: 'badge ' + (l.result === 'success' ? 's' : 'c') }, l.result === 'success' ? '成功' : '対策'), dots(l));
     function build(n, top, opOdd) { // 一本道はまとめて表示し、分岐点だけ枝分かれさせる。opOdd: 相手が奇数手（＝あなたが後手）
@@ -652,13 +654,14 @@
   /* ---------- 盤面（解説・練習） ---------- */
   const T = { line: null, mode: 'study', ply: 0, startPly: 0, sel: null, miss: 0, missHere: 0, hinted: false, done: false, msg: null, msgCls: '', hintSq: null, mix: false, fromStart: false, badSq: null, tok: 0 };
 
-  function openLine(id, mode, mix, at) { // at: ガイドをその手数の局面から開く
+  function openLine(id, mode, mix, at, exam) { // at: ガイドをその手数の局面から開く
     const l = lineById(id), fresh = !(T.line === l && T.mode === mode && !T.done); // 途中のやり直し（初手から指すの切替など）では題名を出さない
+    T.exam = exam || null;
     Object.assign(T, { line: l, mode, mix: !!mix, showForm: false, count: false, countSq: null, goalOpen: (l.start || 0) <= 1, sel: null, miss: 0, missHere: 0, hinted: false, done: false, msg: null, msgCls: '', hintSq: null, praise: null });
-    T.startPly = mode === 'drill' && !T.fromStart && !mix ? (l.start || 0) : 0;
+    T.startPly = mode === 'drill' && (!T.fromStart || exam) && !mix ? (l.start || 0) : 0;
     T.ply = mode === 'drill' ? T.startPly : Math.min(at || 0, l.mvs.length);
     show('train');
-    if (fresh) intro(l, mode, !!mix);
+    if (fresh || exam) intro(l, mode, !!mix);
     autoGote();
   }
   // 盤面が始まるときに、題名を画面中央にふわっと出す（タップか約2秒で消える）
@@ -668,13 +671,19 @@
     const chap = DATA.chapters.find(c => c.id === l.chapter);
     const el = h('div', { id: 'intro', class: 'ttl', onclick: () => close() },
       h('div', { class: 'ttl-box' },
-        h('div', { class: 'ttl-sub' }, mix ? 'ランダム実戦' : chap ? chap.title : ''),
-        h('div', { class: 'ttl-title' }, mix ? 'どの定跡かは秘密です' : l.title),
-        h('div', { class: 'ttl-mode' }, mode === 'study' ? 'ガイド付き' : mix ? 'ガイドなしで指す' : '練習（ガイドなし）')));
+        h('div', { class: 'ttl-sub' }, T.exam ? chap.title : mix ? 'ランダム実戦' : chap ? chap.title : ''),
+        h('div', { class: 'ttl-title' }, T.exam ? '試験　第' + (T.exam.i + 1) + '問（全' + T.exam.ids.length + '問）' : mix ? 'どの定跡かは秘密です' : l.title),
+        h('div', { class: 'ttl-mode' }, T.exam ? 'ミス合計 ' + T.exam.limit + '回までで合格' : mode === 'study' ? 'ガイド付き' : mix ? 'ガイドなしで指す' : '練習（ガイドなし）')));
     const close = () => { clearTimeout(introTimer); el.classList.add('out'); setTimeout(() => el.remove(), 350); };
     document.body.append(el);
     introTimer = setTimeout(close, 2000);
   }
+  // 章の試験：その章の定跡をガイド・ヒントなしで順不同に出題。ミス合計が決まった回数以内なら合格
+  function startExam(c) {
+    const ids = chapLines(c.id).map(l => l.id).sort(() => Math.random() - 0.5).slice(0, 5);
+    openLine(ids[0], 'drill', false, 0, { chap: c, ids, i: 0, miss: 0, limit: Math.max(2, ids.length), result: null });
+  }
+  function examNext() { const x = T.exam; x.i++; openLine(x.ids[x.i], 'drill', false, 0, x); }
   function startMix() {
     const now = Date.now() / 1000;
     const pool = LINES.filter(l => rec(l.id).seen);
@@ -696,14 +705,25 @@
   }
   function finishDrill() {
     T.done = true;
-    const r = rec(T.line.id), clean = T.miss === 0 && !T.hinted;
+    const st0 = stars(T.line), r = rec(T.line.id), clean = T.miss === 0 && !T.hinted;
     r.runs++; r.seen = true; r.last = Date.now() / 1000; r.miss += T.miss;
     if (clean) { r.clean++; r.box = Math.min(5, r.box + 1); } else if (T.miss >= 3) r.box = Math.max(0, r.box - 1);
     r.due = r.last + INTERVALS[r.box];
     save();
-    T.msg = (clean ? 'ノーミスです！ すごいっ♪ 習熟度が1つ上がりましたよ。' + (r.box >= MASTER_BOX ? (r.box === MASTER_BOX ? 'この定跡は習得です！' : '') : '習得まで、ノーミスであと' + (MASTER_BOX - r.box) + '回です。') : '最後まで指せましたね！ ミスは ' + T.miss + ' 回' + (T.hinted ? '（ヒント使用）' : '') + 'でした。' + (r.box >= MASTER_BOX ? 'ノーミスで通せると習熟度が上がりますよ。' : 'ヒントなし・ノーミスで' + (MASTER_BOX - r.box) + '回通すと習得になります。それまで同じ章の定跡がくり返し出ますよ。')) + (T.mix ? ' 今のは「' + T.line.title + '」でした。' : '');
+    const x = T.exam, st = stars(T.line);
+    if (x) {
+      x.miss += T.miss;
+      if (x.i + 1 < x.ids.length) T.msg = '第' + (x.i + 1) + '問クリア！ ここまでのミスは合計 ' + x.miss + ' 回（' + x.limit + '回までで合格）です。';
+      else {
+        x.result = x.miss <= x.limit ? 'pass' : 'fail';
+        if (x.result === 'pass') { (store.exam || (store.exam = {}))[x.chap.id] = today(); save(); }
+        T.msg = x.result === 'pass' ? '合格です！ おめでとうございます♪ ミス合計 ' + x.miss + ' 回で「' + x.chap.title + '」をクリアしました。'
+          : '惜しいっ…！ ミス合計 ' + x.miss + ' 回でした（' + x.limit + '回までで合格）。試験は何度でも受けられますよ。';
+      }
+    } else T.msg = (clean ? 'ノーミスです！ すごいっ♪ ' : '最後まで指せましたね！ ミスは ' + T.miss + ' 回' + (T.hinted ? '（ヒント使用）' : '') + 'でした。')
+      + (st > st0 ? '★' + st + 'つ目をゲットです！' : st >= 3 ? '' : 'ノーミス・ヒントなしで通すと★3つになりますよ。') + (T.mix ? ' 今のは「' + T.line.title + '」でした。' : '');
     T.praise = null;
-    T.msgCls = clean ? 'ok' : 'ng';
+    T.msgCls = (T.exam ? T.exam.result !== 'fail' : clean) ? 'ok' : 'ng';
     renderTrain();
   }
 
@@ -774,6 +794,7 @@
     const el = $('#view-train'); el.innerHTML = '';
     if (!T.line) { el.append(h('div', { class: 'card' }, h('p', {}, '「定跡一覧」からラインを選ぶか、進捗画面の「次にやること」から始めてください。'), h('button', { class: 'btn primary', onclick: () => startTask(nextTask()) }, '次にやること ▶'))); return; }
     const l = T.line, pos = curPos(), n = l.mvs.length;
+    const X = T.exam;
     if (T.mode === 'study') { const e = l.mvs[T.ply]; T.hintSq = e && pos.turn === ME() ? [e.drop ? null : e.from, e.to] : null; }
     const last = T.ply > 0 ? l.mvs[T.ply - 1] : null;
     let targets = [];
@@ -850,6 +871,10 @@
     }));
     const go = d => { T.ply = Math.max(0, Math.min(n, d)); T.msg = null; T.praise = null; T.sel = null; T.tok++; markSeen(); renderTrain(); autoGote(); };
     const back = () => go(T.ply - (T.ply >= 2 && l.positions[T.ply - 2].turn === ME() ? 2 : 1)); // 自分の手番まで戻る
+    const doneBtns = grow => X
+      ? X.result ? [h('button', { class: 'btn primary' + grow, onclick: () => X.result === 'pass' ? startTask(nextTask()) : startExam(X.chap) }, X.result === 'pass' ? '次へ進む ▶' : 'もう一度受ける ▶'), h('button', { class: 'btn', onclick: () => show('home') }, '進捗へ')]
+        : [h('button', { class: 'btn primary' + grow, onclick: examNext }, '次の問題 ▶')]
+      : [h('button', { class: 'btn primary' + grow, onclick: () => T.mix ? startMix() : startTask(nextTask(l.id)) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶'), h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度')];
     const ctrl = T.mode === 'study'
       ? h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: () => go(0), disabled: T.ply === 0 }, '⏮'),
@@ -858,10 +883,9 @@
         h('button', { class: 'btn', onclick: () => go(l.start || 0) }, '分岐点へ'),
         T.ply === n ? h('button', { class: 'btn primary', onclick: () => openLine(l.id, 'drill') }, 'このラインを練習 ▶') : null)
       : h('div', { class: 'row' },
-        T.done ? h('button', { class: 'btn primary', onclick: () => T.mix ? startMix() : startTask(nextTask(l.id)) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶') : null,
-        T.done ? h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度') : null,
-        !T.done ? h('button', { class: 'btn', onclick: () => { T.hinted = true; const e = l.mvs[T.ply]; T.hintSq = [e.drop ? null : e.from, e.to]; T.msg = 'ヒントです。ここは ' + l.jp[T.ply] + ' ですよ。'; T.praise = null; T.msgCls = ''; renderTrain(); }, disabled: !userTurn() }, 'ヒント') : null,
-        !T.mix ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null);
+        T.done ? doneBtns('') : null,
+        !T.done && !X ? h('button', { class: 'btn', onclick: () => { T.hinted = true; const e = l.mvs[T.ply]; T.hintSq = [e.drop ? null : e.from, e.to]; T.msg = 'ヒントです。ここは ' + l.jp[T.ply] + ' ですよ。'; T.praise = null; T.msgCls = ''; renderTrain(); }, disabled: !userTurn() }, 'ヒント') : null,
+        !T.mix && !X ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null);
 
     const formBox = !form ? null : !formOpen
       ? h('button', { class: 'formbox ask', onclick: () => { T.showForm = true; renderTrain(); } }, '👀 相手の形は何でしょう？', h('span', { class: 'muted' }, '飛車の筋と左の銀を見て、考えてからタップ'))
@@ -870,7 +894,7 @@
           h('button', { class: 'btn sm', style: 'margin-left:auto', onclick: () => { show('forms'); const t = $('#form-' + form.id); if (t) t.scrollIntoView({ block: 'start' }); } }, '見分け方')),
         fx.live ? marksEl(form) : h('div', { class: 'muted' }, vt(form.catch)),
         h('div', { class: 'word' }, '合言葉：' + form.word));
-    const title = T.mix && !T.done ? 'ランダム実戦（どの変化かは秘密）' : l.title;
+    const title = X ? '📝 試験 ' + (X.i + 1) + '/' + X.ids.length + '問（ミス合計 ' + (X.miss + (T.done ? 0 : T.miss)) + '/' + X.limit + '）' : T.mix && !T.done ? 'ランダム実戦（どの変化かは秘密）' : l.title;
     if (PHONE.matches) { // スマホ：上から 題名／駒台／盤／駒台／飛鳥の解説／操作ボタン を1画面に固定。残りは「くわしく」の下に置く
       const [handTop, bgrid, handBot, tools] = wrap.children;
       handTop.classList.add('st-hand', 'st-hand-top'); handBot.classList.add('st-hand');
@@ -881,8 +905,8 @@
           h('button', { class: 'btn', onclick: back, disabled: T.ply === 0 }, '◀ 戻る'),
           T.ply === n ? h('button', { class: 'btn primary grow', onclick: () => openLine(l.id, 'drill') }, '練習する ▶') : h('button', { class: 'btn grow', onclick: () => go(T.ply + 1) }, '進める ▶')]
         : T.done
-          ? [h('button', { class: 'btn primary grow', onclick: () => T.mix ? startMix() : startTask(nextTask(l.id)) }, T.mix ? '次の実戦 ▶' : '次へ進む ▶'), h('button', { class: 'btn', onclick: () => openLine(l.id, 'drill', false) }, 'もう一度')]
-          : [h('button', { class: 'btn grow', onclick: hint, disabled: !userTurn() }, '💡 ヒント')];
+          ? doneBtns(' grow')
+          : X ? [h('span', { class: 'muted grow', style: 'align-self:center;text-align:center' }, '試験中：ヒントは使えません')] : [h('button', { class: 'btn grow', onclick: hint, disabled: !userTurn() }, '💡 ヒント')];
       const msg = T.count
         ? h('div', { class: 'st-msg' }, h('div', { class: 'bubble st-count' }, (c => [c[0], c[2], c[1]])([...countBox.children]),
           h('div', { class: 'muted' }, '調べたいマスをタップ。'), h('button', { class: 'btn sm', style: 'margin-top:4px', onclick: () => { T.count = false; renderTrain(); } }, '数えるのをやめる')))
@@ -902,7 +926,7 @@
           T.mix && !T.done ? null : h('div', { class: 'row', style: 'gap:4px' }, badges(l), dots(l)),
           tools, formBox, goalBox,
           T.mode === 'study' ? h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { go(l.start || 0); window.scrollTo(0, 0); } }, '分岐点へ移動'))
-            : !T.mix ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null,
+            : !T.mix && !X ? h('label', { class: 'muted row', style: 'gap:4px' }, h('input', Object.assign({ type: 'checkbox', onchange: e => { T.fromStart = e.target.checked; openLine(l.id, 'drill'); } }, T.fromStart ? { checked: '' } : {})), '初手から指す') : null,
           T.ply === n ? evalBox(l) : null,
           h('h4', { style: 'margin:10px 0 6px;font-size:.85rem' }, '棋譜（赤字＝急所の一手）'), kifu,
           h('button', { class: 'btn sm', style: 'margin-top:10px', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, '▴ 盤面に戻る')));
@@ -926,7 +950,7 @@
     el.append(h('div', { class: 'trainer' }, wrap, panel));
   }
   function markSeen() {
-    if (T.mode === 'study' && T.ply === T.line.mvs.length && !rec(T.line.id).seen) { rec(T.line.id).seen = true; save(); }
+    if (T.mode === 'study' && T.ply === T.line.mvs.length && !rec(T.line.id).seen) { rec(T.line.id).seen = true; save(); T.msg = '★1つ目をゲットです！'; T.msgCls = 'ok'; }
   }
   window.addEventListener('keydown', e => {
     if (view !== 'train' || !T.line || T.mode !== 'study') return;
