@@ -653,12 +653,27 @@
   const T = { line: null, mode: 'study', ply: 0, startPly: 0, sel: null, miss: 0, missHere: 0, hinted: false, done: false, msg: null, msgCls: '', hintSq: null, mix: false, fromStart: false, badSq: null, tok: 0 };
 
   function openLine(id, mode, mix, at) { // at: ガイドをその手数の局面から開く
-    const l = lineById(id);
+    const l = lineById(id), fresh = !(T.line === l && T.mode === mode && !T.done); // 途中のやり直し（初手から指すの切替など）では題名を出さない
     Object.assign(T, { line: l, mode, mix: !!mix, showForm: false, count: false, countSq: null, goalOpen: (l.start || 0) <= 1, sel: null, miss: 0, missHere: 0, hinted: false, done: false, msg: null, msgCls: '', hintSq: null, praise: null });
     T.startPly = mode === 'drill' && !T.fromStart && !mix ? (l.start || 0) : 0;
     T.ply = mode === 'drill' ? T.startPly : Math.min(at || 0, l.mvs.length);
     show('train');
+    if (fresh) intro(l, mode, !!mix);
     autoGote();
+  }
+  // 盤面が始まるときに、題名を画面中央にふわっと出す（タップか約2秒で消える）
+  let introTimer = null;
+  function intro(l, mode, mix) {
+    const old = $('#intro'); if (old) old.remove(); clearTimeout(introTimer);
+    const chap = DATA.chapters.find(c => c.id === l.chapter);
+    const el = h('div', { id: 'intro', class: 'ttl', onclick: () => close() },
+      h('div', { class: 'ttl-box' },
+        h('div', { class: 'ttl-sub' }, mix ? 'ランダム実戦' : chap ? chap.title : ''),
+        h('div', { class: 'ttl-title' }, mix ? 'どの定跡かは秘密です' : l.title),
+        h('div', { class: 'ttl-mode' }, mode === 'study' ? 'ガイド付き' : mix ? 'ガイドなしで指す' : '練習（ガイドなし）')));
+    const close = () => { clearTimeout(introTimer); el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+    document.body.append(el);
+    introTimer = setTimeout(close, 2000);
   }
   function startMix() {
     const now = Date.now() / 1000;

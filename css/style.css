@@ -350,3 +350,13 @@ repeating-linear-gradient(92deg,rgba(150,95,20,0) 0,rgba(150,95,20,.14) 1.2px,rg
 repeating-linear-gradient(89deg,rgba(255,238,180,0) 0,rgba(255,238,180,.2) 2px,rgba(255,238,180,0) 4.5px,rgba(255,238,180,0) 9.3px),
 #ecc05a}
 .pc.t-K{--th:11%}.pc.t-R,.pc.t-B{--th:9.5%}.pc.t-G,.pc.t-S{--th:8%}.pc.t-N{--th:7%}.pc.t-L{--th:6%}.pc.t-P{--th:5%}
+/* 盤面が始まるときの題名 */
+.ttl{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:introIn .3s ease both;transition:opacity .35s}
+.ttl.out{opacity:0;pointer-events:none}
+.ttl-box{background:var(--bg);border-radius:24px;box-shadow:var(--up);padding:22px 24px;max-width:420px;width:100%;text-align:center;animation:introPop .4s cubic-bezier(.2,.9,.3,1.2) both}
+.ttl-sub{font-size:.78rem;color:var(--sub);letter-spacing:.08em}
+.ttl-title{font-size:1.25rem;font-weight:700;line-height:1.45;margin:8px 0 12px;color:var(--ink)}
+.ttl-mode{display:inline-block;font-size:.78rem;font-weight:700;color:#fff;background:var(--mint);border-radius:999px;padding:3px 14px}
+html[data-theme=dark] .ttl-mode{color:#143129}
+@keyframes introIn{from{opacity:0}to{opacity:1}}@keyframes introPop{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ttl,.ttl-box{animation:none}}
