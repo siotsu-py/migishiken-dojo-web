@@ -132,6 +132,17 @@
   const PHONE = window.matchMedia('(max-width: 560px)');
   PHONE.addEventListener('change', () => { if (view === 'train') renderTrain(); });
   window.addEventListener('resize', () => document.documentElement.style.setProperty('--hh', $('header.top').offsetHeight + 'px'));
+  // 明るい画面／暗い画面。初回は端末の設定に合わせ、ボタンで切り替えたらそれを覚える
+  const DARK = window.matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme() {
+    const dark = store.theme ? store.theme === 'dark' : DARK.matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#25282b' : '#eeece8';
+    $('#theme-btn').textContent = dark ? '☀️' : '🌙';
+  }
+  DARK.addEventListener('change', applyTheme);
+  $('#theme-btn').addEventListener('click', () => { store.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); });
+  applyTheme();
   function show(v) {
     view = v;
     document.body.classList.toggle('train-on', v === 'train');

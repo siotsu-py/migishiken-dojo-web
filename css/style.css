@@ -190,12 +190,12 @@ body.train-on main{padding:0 6px}body.train-on{padding-bottom:0}
 .st-more{padding:10px 2px 24px;display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);margin-top:6px}
 }
 /* ===== ニューモーフィズム：やわらかい凹凸＋ミントグリーン ===== */
-:root{--bg:#eeece8;--card:#eeece8;--ink:#2f3133;--sub:#7d8583;--line:#dcd9d3;--acc:#4fa58f;--acc2:#5fb39c;--gold:#8fc7b6;--board:#e9e7e2;--board-line:#cfccc5;--mint:#8fc7b6;--mint-d:#3f8f7a;
---up:6px 6px 14px #d2cfc9,-6px -6px 14px #fff;--up-s:3px 3px 7px #d2cfc9,-3px -3px 7px #fff;--in:inset 3px 3px 7px #d2cfc9,inset -3px -3px 7px #fff}
+:root{--bg:#eeece8;--card:#eeece8;--ink:#2f3133;--sub:#7d8583;--line:#dcd9d3;--acc:#4fa58f;--acc2:#5fb39c;--gold:#8fc7b6;--board:#e9e7e2;--board-line:#cfccc5;--mint:#8fc7b6;--mint-d:#3f8f7a;--sd:#d2cfc9;--sl:#fff;--hair:#e4e1db;
+--up:6px 6px 14px var(--sd),-6px -6px 14px var(--sl);--up-s:3px 3px 7px var(--sd),-3px -3px 7px var(--sl);--in:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl)}
 html{background:var(--bg)}
 body{background:var(--bg);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;letter-spacing:.02em}
 h1,h2,h3{font-family:inherit;font-weight:600;letter-spacing:.04em}
-.top{background:var(--bg);color:var(--ink);box-shadow:0 6px 14px -8px #cfccc6}
+.top{background:var(--bg);color:var(--ink);box-shadow:0 6px 14px -8px var(--sd)}
 .brand h1{color:var(--ink)}.brand p{color:var(--sub)}
 .koma-logo{background:var(--mint);color:#fff}
 #tabs{gap:6px}#tabs button{color:var(--sub);border-radius:12px;transition:box-shadow .15s,color .15s}
@@ -203,20 +203,20 @@ h1,h2,h3{font-family:inherit;font-weight:600;letter-spacing:.04em}
 .card{border:0;border-radius:22px;box-shadow:var(--up);padding:18px}
 .btn{border:0;border-radius:14px;background:var(--bg);box-shadow:var(--up-s);color:var(--ink);transition:box-shadow .12s,color .12s}
 .btn:hover{border:0}.btn:active,.btn.active{box-shadow:var(--in);color:var(--mint-d)}
-.btn.primary{background:var(--mint);color:#fff;box-shadow:4px 4px 10px #cbc8c2,-4px -4px 10px #fff,inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 1px rgba(40,90,75,.35)}
+.btn.primary{background:var(--mint);color:#fff;box-shadow:4px 4px 10px var(--sd),-4px -4px 10px var(--sl),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 1px rgba(40,90,75,.35)}
 .btn.primary:active{box-shadow:inset 3px 3px 7px #6fa998,inset -3px -3px 7px #a6d6c8;color:#fff}
 .btn:disabled{box-shadow:none;opacity:.45}
 .badge{border:0;background:var(--bg);box-shadow:var(--in);padding:2px 10px;color:var(--sub)}
 .badge.s{background:var(--bg);color:#3f8f7a}.badge.c{background:var(--bg);color:#b2604e}.badge.b{background:var(--bg);color:#5b6fa3}.badge.gote{background:var(--bg);color:#7a6aa8}
 .bar{height:10px;background:var(--bg);box-shadow:var(--in);border-radius:999px}.bar>i{background:var(--mint);border-radius:999px}.bar.t>i{background:var(--mint)}
-.dots i{background:var(--bg);box-shadow:inset 1px 1px 2px #cfccc6,inset -1px -1px 2px #fff}.dots i.f{background:var(--mint);box-shadow:none}
-.ring{--c:var(--mint)!important;background:conic-gradient(var(--mint) calc(var(--p)*1%),#e3e0da 0);box-shadow:var(--up)}.ring>div{background:var(--bg);box-shadow:var(--in);font-family:inherit}
+.dots i{background:var(--bg);box-shadow:inset 1px 1px 2px var(--sd),inset -1px -1px 2px var(--sl)}.dots i.f{background:var(--mint);box-shadow:none}
+.ring{--c:var(--mint)!important;background:conic-gradient(var(--mint) calc(var(--p)*1%),var(--hair) 0);box-shadow:var(--up)}.ring>div{background:var(--bg);box-shadow:var(--in);font-family:inherit}
 .stat .num{font-family:inherit;font-weight:600}
 .seg{border:0;border-radius:14px;background:var(--bg);box-shadow:var(--in);padding:3px;gap:2px}
-.seg button{background:transparent;border-radius:11px;color:var(--sub)}.seg button.on{background:var(--mint);color:#fff;box-shadow:2px 2px 5px #cfccc6}
-.line-item{border-top:1px solid #e4e1db}.road{border:0;box-shadow:var(--in)}.days i{background:var(--mint)}
+.seg button{background:transparent;border-radius:11px;color:var(--sub)}.seg button.on{background:var(--mint);color:#fff;box-shadow:2px 2px 5px var(--sd)}
+.line-item{border-top:1px solid var(--hair)}.road{border:0;box-shadow:var(--in)}.days i{background:var(--mint)}
 .road-mark{color:var(--mint-d)}.road-mark:after{border-color:var(--mint-d)}
-.board{background:var(--board);border:0;border-radius:10px;box-shadow:var(--in),0 0 0 6px var(--bg),6px 6px 14px 6px #d2cfc9,-6px -6px 14px 6px #fff;overflow:hidden}
+.board{background:var(--board);border:0;border-radius:10px;box-shadow:var(--in),0 0 0 6px var(--bg),6px 6px 14px 6px var(--sd),-6px -6px 14px 6px var(--sl);overflow:hidden}
 .cell{border-color:var(--board-line)}
 .cell.last{background:#f1e6b9}.cell.sel{background:#bfe3d8}.cell.hint{background:#a9dccb}
 .pc{background:#fbfaf8;color:#26282a;filter:drop-shadow(1px 2px 1.5px rgba(120,115,105,.55))}.pc.pr{color:#c0473a}
@@ -228,12 +228,89 @@ h1,h2,h3{font-family:inherit;font-weight:600;letter-spacing:.04em}
 .guide{background:#dcefe9;border:0;color:#2f6f5f;border-radius:12px}
 .formbox,.countbox,.evalbox,.goal{background:var(--bg);border:0;box-shadow:var(--in);border-radius:14px}
 .modal-box{background:var(--bg);border-radius:22px;box-shadow:10px 10px 30px rgba(0,0,0,.25)}
-.faq{border-top:1px solid #e4e1db}.todo-card{opacity:.75}
+.faq{border-top:1px solid var(--hair)}.todo-card{opacity:.75}
 footer{color:var(--sub)}
 @media(max-width:560px){.st-acts .btn{border-radius:14px}.st-acts{padding:0 2px 2px;gap:8px}.st-board .bgrid{padding:0 8px 8px}.stage{gap:5px}.stage .hand{border-radius:10px}.st-msg{padding:2px}.st-msg .bubble{border-radius:14px}.st-top .seg button{padding:4px 10px}}
-.board{box-shadow:var(--in),4px 5px 10px #d2cfc9,-3px -3px 8px #fff}
+.board{box-shadow:var(--in),4px 5px 10px var(--sd),-3px -3px 8px var(--sl)}
 .bubble .note,.bubble .ok,.bubble .ng{box-shadow:none;background:transparent;padding:0;margin:0;min-height:0}
 @media(max-width:560px){.st-board .bgrid{padding:0 6px 8px}}
 /* 駒だけは木の色に */
 .pc{background:linear-gradient(170deg,#fbe9b8,#e9c57c 85%);color:#22180a;filter:drop-shadow(1px 2px 1.5px rgba(110,80,30,.5))}
 .hp.sel .pc{background:linear-gradient(170deg,#fbe9b8,#f0b455 85%)}
+/* ===== ダークモード ===== */
+html[data-theme=dark]{--bg:#25282b;--bg2:#2c3033;--card:#25282b;--ink:#e7e9e8;--sub:#9aa5a2;--line:#3a3f43;--board:#2b2f32;--board-line:#454b50;--sd:#191b1d;--sl:#31363a;--hair:#353a3e;--mint-d:#8fd0bd;--acc:#8fd0bd;color-scheme:dark}
+:root{--bg2:#fff}
+html[data-theme=dark] .guide{background:#27413b;color:#a9e0d0}
+html[data-theme=dark] .btn.primary{color:#143129;text-shadow:none}html[data-theme=dark] .seg button.on{color:#143129}
+html[data-theme=dark] .tip{background:#0f1112;border:1px solid #3a3f43}
+html[data-theme=dark] .sensei .ava{filter:brightness(.92)}
+html[data-theme=dark] .bubble .note,html[data-theme=dark] .bubble .ok,html[data-theme=dark] .bubble .ng{background:transparent}
+.theme-btn{margin-left:auto;border:0;background:var(--bg);box-shadow:var(--up-s);width:36px;height:36px;border-radius:12px;font-size:1rem;color:var(--ink)}.theme-btn:active{box-shadow:var(--in)}
+.brand{flex:1}
+/* 自動生成：淡い色の面を暗い画面用に */
+html[data-theme=dark] .bar{background:color-mix(in srgb,#eadfcc 20%,var(--bg))}
+html[data-theme=dark] .btn{background:var(--bg2)}
+html[data-theme=dark] .badge{background:var(--bg2)}
+html[data-theme=dark] .badge.s{background:color-mix(in srgb,#e3f3ea 20%,var(--bg));color:color-mix(in srgb,#1f6b43 45%,#fff)}
+html[data-theme=dark] .badge.c{background:color-mix(in srgb,#fbe9e4 20%,var(--bg));color:color-mix(in srgb,#9b2f1c 45%,#fff)}
+html[data-theme=dark] .badge.b{background:color-mix(in srgb,#eef0f7 20%,var(--bg));color:color-mix(in srgb,#3a4a80 45%,#fff)}
+html[data-theme=dark] .dots i{background:color-mix(in srgb,#e3d8c4 20%,var(--bg))}
+html[data-theme=dark] .hand{background:color-mix(in srgb,#d9b36a 20%,var(--bg))}
+html[data-theme=dark] .cell.last{background:color-mix(in srgb,#f3dc8f 34%,var(--bg))}
+html[data-theme=dark] .cell.sel{background:color-mix(in srgb,#f7b955 34%,var(--bg))}
+html[data-theme=dark] .note{background:var(--bg2);border-color:color-mix(in srgb,#efdfb4 30%,var(--bg))}
+html[data-theme=dark] .note.ok{background:color-mix(in srgb,#eefaf2 20%,var(--bg))}
+html[data-theme=dark] .note.ng{background:color-mix(in srgb,#fdf0ec 20%,var(--bg))}
+html[data-theme=dark] .kifu{background:var(--bg2)}
+html[data-theme=dark] .seg button{background:var(--bg2)}
+html[data-theme=dark] .tree .br{background:var(--bg2)}
+html[data-theme=dark] .tree .br.gote{background:color-mix(in srgb,#eef0f7 20%,var(--bg))}
+html[data-theme=dark] .tree .leaf{background:var(--bg2)}
+html[data-theme=dark] .lv0{border-color:color-mix(in srgb,#d9cdb7 30%,var(--bg))}
+html[data-theme=dark] .lv1{border-color:color-mix(in srgb,#e4b94f 30%,var(--bg))}
+html[data-theme=dark] .lv2{border-color:color-mix(in srgb,#8fc59f 30%,var(--bg))}
+html[data-theme=dark] .modal-box{background:var(--bg2)}
+html[data-theme=dark] .guide{background:color-mix(in srgb,#eefaf2 20%,var(--bg));border-color:color-mix(in srgb,#b9dfc9 30%,var(--bg))}
+html[data-theme=dark] .sensei .ava{border-color:color-mix(in srgb,#f3c9c0 30%,var(--bg))}
+html[data-theme=dark] .bubble{background:var(--bg2);border-color:color-mix(in srgb,#f3c9c0 30%,var(--bg))}
+html[data-theme=dark] .bubble:before{background:var(--bg2);border-color:color-mix(in srgb,#f3c9c0 30%,var(--bg))}
+html[data-theme=dark] .bubble .who{color:color-mix(in srgb,#c9504a 45%,#fff)}
+html[data-theme=dark] .bubble .note.ng{color:color-mix(in srgb,#9b2f1c 45%,#fff)}
+html[data-theme=dark] .bubble .note.ok{color:color-mix(in srgb,#1f6b43 45%,#fff)}
+html[data-theme=dark] .bubble .praise{color:color-mix(in srgb,#c9504a 45%,#fff)}
+html[data-theme=dark] /* 相手の形 */
+.cell.mark{background:color-mix(in srgb,#d5e4ff 34%,var(--bg))}
+html[data-theme=dark] .cell.mark.last{background:color-mix(in srgb,#e3e6c4 34%,var(--bg))}
+html[data-theme=dark] .marks i{color:color-mix(in srgb,#2f6fd6 45%,#fff)}
+html[data-theme=dark] .plan{background:var(--bg2);border-color:color-mix(in srgb,#efdfb4 30%,var(--bg))}
+html[data-theme=dark] .badge.sig-go{background:color-mix(in srgb,#e3f3ea 20%,var(--bg));color:color-mix(in srgb,#1f6b43 45%,#fff)}
+html[data-theme=dark] .badge.sig-stop{background:color-mix(in srgb,#fbe9e4 20%,var(--bg));color:color-mix(in srgb,#9b2f1c 45%,#fff)}
+html[data-theme=dark] .badge.sig-turn{background:color-mix(in srgb,#fdf3d2 20%,var(--bg));color:color-mix(in srgb,#7a5b00 45%,#fff)}
+html[data-theme=dark] .flow-col{background:var(--bg2)}
+html[data-theme=dark] .flow-leaf{background:var(--bg2)}
+html[data-theme=dark] .flow-leaf.go{background:color-mix(in srgb,#eefaf2 20%,var(--bg))}
+html[data-theme=dark] .flow-leaf.stop{background:color-mix(in srgb,#fdf0ec 20%,var(--bg))}
+html[data-theme=dark] .flow-leaf.turn{background:var(--bg2)}
+html[data-theme=dark] .quiz-opts .btn.ok{background:color-mix(in srgb,#e3f3ea 20%,var(--bg));color:color-mix(in srgb,#1f6b43 45%,#fff)}
+html[data-theme=dark] .quiz-opts .btn.ng{background:color-mix(in srgb,#fbe9e4 20%,var(--bg));color:color-mix(in srgb,#9b2f1c 45%,#fff)}
+html[data-theme=dark] .formbox{background:color-mix(in srgb,#f3f7ff 20%,var(--bg));border-color:color-mix(in srgb,#c5d6f5 30%,var(--bg))}
+html[data-theme=dark] .term:hover,html[data-theme=dark] .term:focus{background:color-mix(in srgb,#e3f3ea 20%,var(--bg))}
+html[data-theme=dark] .trainer .sq,html[data-theme=dark] .form-card .sq,html[data-theme=dark] #quiz .sq,html[data-theme=dark] .fugo .sq{background:color-mix(in srgb,#fde9a8 20%,var(--bg))}
+html[data-theme=dark] .cell.pin{background:color-mix(in srgb,#ffe27a 34%,var(--bg))}
+html[data-theme=dark] .cell.wrong{background:color-mix(in srgb,#f3b3a6 34%,var(--bg))}
+html[data-theme=dark] .countbox{background:var(--bg2);border-color:color-mix(in srgb,#e6cf7c 30%,var(--bg))}
+html[data-theme=dark] .mat .gain{color:color-mix(in srgb,#1f6b43 45%,#fff)}
+html[data-theme=dark] .mat .loss{color:color-mix(in srgb,#9b2f1c 45%,#fff)}
+html[data-theme=dark] .evalbox{background:var(--bg2)}
+html[data-theme=dark] .evalbar span{background:color-mix(in srgb,#eadfcc 20%,var(--bg))}
+html[data-theme=dark] .goal{background:var(--bg2)}
+html[data-theme=dark] .kifu em.phase{background:color-mix(in srgb,#eadfcc 20%,var(--bg))}
+html[data-theme=dark] .cell.last{background:color-mix(in srgb,#f1e6b9 34%,var(--bg))}
+html[data-theme=dark] .cell.sel{background:color-mix(in srgb,#bfe3d8 34%,var(--bg))}
+html[data-theme=dark] .guide{background:color-mix(in srgb,#dcefe9 20%,var(--bg));color:color-mix(in srgb,#2f6f5f 45%,#fff)}
+/* 暗い画面：凹凸の面は背景色のまま、主役だけミント */
+html[data-theme=dark] .btn,html[data-theme=dark] .badge,html[data-theme=dark] .hand,html[data-theme=dark] .bubble,html[data-theme=dark] .note,html[data-theme=dark] .formbox,html[data-theme=dark] .countbox,html[data-theme=dark] .evalbox,html[data-theme=dark] .goal,html[data-theme=dark] .seg,html[data-theme=dark] .modal-box{background:var(--bg)}
+html[data-theme=dark] .btn.primary{background:var(--mint)}
+html[data-theme=dark] .seg button{background:transparent}html[data-theme=dark] .seg button.on{background:var(--mint)}
+html[data-theme=dark] .btn:active,html[data-theme=dark] .btn.active{color:var(--mint-d)}
+html[data-theme=dark] .bubble .who,html[data-theme=dark] .bubble .praise{color:var(--mint-d)}

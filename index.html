@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" href="assets/icon/icon-180.png">
 <link rel="icon" href="assets/icon/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
+<script>try{var t=(JSON.parse(localStorage.getItem("migishiken-dojo-v1"))||{}).theme;if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="koma-logo">飛</span><div><h1>右四間飛車道場</h1><p>飛鳥ちゃんと10時間で定跡を習得</p></div></div>
+  <div class="brand"><span class="koma-logo">飛</span><div><h1>右四間飛車道場</h1><p>飛鳥ちゃんと10時間で定跡を習得</p></div><button id="theme-btn" class="theme-btn" aria-label="明るい画面と暗い画面を切り替える"></button></div>
   <nav id="tabs">
     <button data-view="home" class="on">進捗</button>
     <button data-view="forms">相手の形</button>
