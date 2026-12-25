@@ -189,3 +189,39 @@ body.train-on main{padding:0 6px}body.train-on{padding-bottom:0}
 .st-acts{display:flex;gap:5px;flex:none}.st-acts .btn{padding:9px 10px;font-size:.84rem;white-space:nowrap}.st-acts .grow{flex:1}
 .st-more{padding:10px 2px 24px;display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);margin-top:6px}
 }
+/* ===== 上質テーマ：墨・和紙・金 ===== */
+:root{--bg:#f4efe6;--card:#fffefb;--ink:#1d1a16;--sub:#7b7164;--line:#e6dccb;--acc:#a3302a;--acc2:#2c6a5a;--gold:#b08d3e;--board:#e6c078;--board-line:#4d3413;--sumi:#17140f}
+html{background:var(--sumi)}
+body{background:radial-gradient(120% 60% at 50% 0,#fbf8f1 0,var(--bg) 60%) fixed,var(--bg);font-feature-settings:"palt";letter-spacing:.02em}
+h1,h2,h3{letter-spacing:.06em;font-weight:600}
+.top{background:linear-gradient(#1f1b15,#15120d);box-shadow:0 1px 0 rgba(176,141,62,.55),0 8px 24px -12px rgba(0,0,0,.5)}
+.brand h1{font-size:1.1rem;letter-spacing:.14em;color:#f3ead8}.brand p{color:#a99b82;letter-spacing:.08em}
+.koma-logo{background:linear-gradient(160deg,#e9cf8c,#b08d3e);color:#17140f}
+#tabs button{color:#a99b82;border-radius:0;position:relative;letter-spacing:.06em;transition:color .2s}
+#tabs button.on{background:transparent;color:#f3e3b8;font-weight:600}
+#tabs button.on:after{content:"";position:absolute;left:22%;right:22%;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,#8f6f2a,#e3c779,#8f6f2a)}
+.card{border-radius:16px;border-color:rgba(120,95,50,.14);box-shadow:0 1px 0 #fff inset,0 10px 30px -18px rgba(60,40,10,.35),0 1px 3px rgba(60,40,10,.05)}
+.card h2,.card h3{position:relative}
+.btn{border-radius:999px;border-color:rgba(120,95,50,.28);background:linear-gradient(#fff,#faf6ee);box-shadow:0 1px 2px rgba(60,40,10,.08);letter-spacing:.04em;transition:transform .08s,box-shadow .15s,border-color .15s}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:linear-gradient(#b23a32,#8e2722);border-color:#7d211d;color:#fff8ec;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -6px rgba(142,39,34,.6)}
+.btn.active{background:var(--sumi);color:#f3e3b8;border-color:var(--sumi)}
+.badge{border-color:rgba(120,95,50,.22);background:#fbf7ee;letter-spacing:.03em}
+.bar{height:6px;background:#e9dfcd;border-radius:999px}.bar>i{background:linear-gradient(90deg,#2c6a5a,#4f9a82);border-radius:999px}.bar.t>i{background:linear-gradient(90deg,#8f6f2a,#d9bb6b)}
+.dots i{width:7px;height:7px;background:#e4d9c5}.dots i.f{background:var(--gold)}
+.ring{background:conic-gradient(var(--c) calc(var(--p)*1%),#ebe1cf 0);box-shadow:0 6px 18px -10px rgba(60,40,10,.4)}
+.seg{border-radius:999px;border-color:rgba(120,95,50,.28);overflow:hidden;background:#fbf7ee}
+.seg button{color:var(--sub)}.seg button.on{background:var(--sumi);color:#f3e3b8}
+.board{background:linear-gradient(135deg,#edcb86,#e2b869 55%,#e8c47a);border:2px solid var(--board-line);border-radius:3px;box-shadow:0 0 0 3px #7a5524,0 0 0 4px #3c280e,0 14px 28px -14px rgba(40,25,5,.65)}
+.board .cell{border-color:rgba(77,52,19,.55)}
+.pc{background:linear-gradient(170deg,#fdf0c9,#eccb82 85%);filter:drop-shadow(0 1px 1px rgba(60,35,5,.45));color:#1a1208}
+.hand{background:linear-gradient(#3a2c1a,#2a1f12);color:#e9dcc0;border-radius:8px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -10px rgba(0,0,0,.6)}
+.hand .who{color:#d9c79f;letter-spacing:.08em;font-weight:600}.hand .hp .cnt{background:#b08d3e;color:#17140f;font-weight:700}
+.bubble{border-color:rgba(163,48,42,.22);box-shadow:0 8px 22px -16px rgba(60,40,10,.45)}
+.sensei .ava{box-shadow:0 6px 16px -10px rgba(60,40,10,.5)}
+.guide{background:#f3f7f1;border-color:#cfe0d2;color:#1f4d3f}
+.formbox,.goal,.countbox,.evalbox{border-radius:12px}
+details.card>summary,details.faq>summary{letter-spacing:.04em}
+footer{color:#9a8f7f}
+@media(max-width:560px){.st-title{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.05em}.st-acts .btn{border-radius:14px}.stage .hand{border-radius:6px}.st-board .bgrid{padding:0 4px 4px}}
+.bubble{border-width:1px;border-color:rgba(176,141,62,.35)}.bubble:before{border-width:1px;border-color:rgba(176,141,62,.35)}.sensei .ava{border-width:1px;border-color:rgba(176,141,62,.45)}
