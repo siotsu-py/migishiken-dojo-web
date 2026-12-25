@@ -334,3 +334,12 @@ text-shadow:0 .6px 0 rgba(255,240,190,.55);filter:drop-shadow(1px 2px 1.5px rgba
 .hp .pc{--w:100%;--h:100%;font-size:17px;padding-top:14%}.stage .hand .hp .pc{font-size:15px}
 .board.mini .pc{font-size:clamp(12px,4vw,19px)}.board.mini .pc.two{font-size:clamp(7px,2.3vw,11px)}
 .hp.sel .pc{filter:drop-shadow(0 0 3px #3f8f7a) brightness(1.08)}
+/* 駒：丸く見える陰影をやめ、平らな面＋くっきりした厚みの線で角ばらせる */
+.pc{clip-path:polygon(50% 0,79% 12%,100% 100%,0 100%,21% 12%);
+background:
+linear-gradient(180deg,rgba(120,72,10,0) 0,rgba(120,72,10,0) 93%,#b17f2a 93%,#b17f2a 100%),
+repeating-linear-gradient(92deg,rgba(150,95,20,0) 0,rgba(150,95,20,.14) 1.2px,rgba(150,95,20,0) 2.6px,rgba(150,95,20,0) 5.1px),
+repeating-linear-gradient(89deg,rgba(255,238,180,0) 0,rgba(255,238,180,.2) 2px,rgba(255,238,180,0) 4.5px,rgba(255,238,180,0) 9.3px),
+#ecc05a;
+text-shadow:none;filter:drop-shadow(0 0 .6px #7a5416) drop-shadow(1px 1.5px 0 rgba(70,45,10,.45))}
+.hp.sel .pc{filter:drop-shadow(0 0 3px #3f8f7a) brightness(1.08)}
