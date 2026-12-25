@@ -234,3 +234,6 @@ footer{color:var(--sub)}
 .board{box-shadow:var(--in),4px 5px 10px #d2cfc9,-3px -3px 8px #fff}
 .bubble .note,.bubble .ok,.bubble .ng{box-shadow:none;background:transparent;padding:0;margin:0;min-height:0}
 @media(max-width:560px){.st-board .bgrid{padding:0 6px 8px}}
+/* 駒だけは木の色に */
+.pc{background:linear-gradient(170deg,#fbe9b8,#e9c57c 85%);color:#22180a;filter:drop-shadow(1px 2px 1.5px rgba(110,80,30,.5))}
+.hp.sel .pc{background:linear-gradient(170deg,#fbe9b8,#f0b455 85%)}
