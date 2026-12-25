@@ -343,3 +343,10 @@ repeating-linear-gradient(89deg,rgba(255,238,180,0) 0,rgba(255,238,180,.2) 2px,r
 #ecc05a;
 text-shadow:none;filter:drop-shadow(0 0 .6px #7a5416) drop-shadow(1px 1.5px 0 rgba(70,45,10,.45))}
 .hp.sel .pc{filter:drop-shadow(0 0 3px #3f8f7a) brightness(1.08)}
+/* 駒の厚みも大きさの順に：王がいちばん厚く、歩がいちばん薄い */
+.pc{--th:7.5%;background:
+linear-gradient(180deg,rgba(120,72,10,0) 0,rgba(120,72,10,0) calc(100% - var(--th)),#b17f2a calc(100% - var(--th)),#b17f2a 100%),
+repeating-linear-gradient(92deg,rgba(150,95,20,0) 0,rgba(150,95,20,.14) 1.2px,rgba(150,95,20,0) 2.6px,rgba(150,95,20,0) 5.1px),
+repeating-linear-gradient(89deg,rgba(255,238,180,0) 0,rgba(255,238,180,.2) 2px,rgba(255,238,180,0) 4.5px,rgba(255,238,180,0) 9.3px),
+#ecc05a}
+.pc.t-K{--th:11%}.pc.t-R,.pc.t-B{--th:9.5%}.pc.t-G,.pc.t-S{--th:8%}.pc.t-N{--th:7%}.pc.t-L{--th:6%}.pc.t-P{--th:5%}
