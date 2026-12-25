@@ -314,3 +314,23 @@ html[data-theme=dark] .btn.primary{background:var(--mint)}
 html[data-theme=dark] .seg button{background:transparent}html[data-theme=dark] .seg button.on{background:var(--mint)}
 html[data-theme=dark] .btn:active,html[data-theme=dark] .btn.active{color:var(--mint-d)}
 html[data-theme=dark] .bubble .who,html[data-theme=dark] .bubble .praise{color:var(--mint-d)}
+/* ===== 駒：黄楊（つげ）の木目・駒ごとの大きさ・筆文字 ===== */
+@font-face{font-family:"Koma";src:url(../assets/font/koma.woff2) format("woff2");font-display:swap}
+.pc{--w:84%;--h:88%;width:var(--w);height:var(--h);padding-top:12%;
+clip-path:polygon(50% 0,80% 13%,100% 100%,0 100%,20% 13%);
+background:
+linear-gradient(180deg,rgba(255,250,225,.55) 0,rgba(255,250,225,0) 22%,rgba(120,70,10,0) 86%,rgba(120,70,10,.38) 94%,rgba(90,50,5,.55) 100%),
+linear-gradient(90deg,rgba(120,70,10,.28) 0,rgba(120,70,10,0) 9%,rgba(120,70,10,0) 91%,rgba(120,70,10,.3) 100%),
+repeating-linear-gradient(93deg,rgba(150,95,20,0) 0,rgba(150,95,20,.16) 1.2px,rgba(150,95,20,0) 2.6px,rgba(150,95,20,0) 5.1px),
+repeating-linear-gradient(88deg,rgba(255,235,170,0) 0,rgba(255,235,170,.22) 2px,rgba(255,235,170,0) 4.5px,rgba(255,235,170,0) 9.3px),
+radial-gradient(120% 80% at 35% 20%,#f4cf72 0,#e9b84e 55%,#dda53a 100%);
+color:#1c1206;font-family:"Koma","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:400;font-size:clamp(15px,5.3vw,27px);
+text-shadow:0 .6px 0 rgba(255,240,190,.55);filter:drop-shadow(1px 2px 1.5px rgba(70,45,10,.55))}
+.pc.pr{color:#b3261b}
+.pc.two{font-size:clamp(9px,3vw,15px);padding-top:8%}
+/* 大きさは本物と同じ順：王 > 飛・角 > 金・銀 > 桂 > 香 > 歩 */
+.pc.t-K{--w:92%;--h:94%}.pc.t-R,.pc.t-B{--w:89%;--h:92%}.pc.t-G,.pc.t-S{--w:85%;--h:89%}
+.pc.t-N{--w:80%;--h:87%}.pc.t-L{--w:74%;--h:87%}.pc.t-P{--w:76%;--h:82%;font-size:clamp(14px,4.8vw,24px)}
+.hp .pc{--w:100%;--h:100%;font-size:17px;padding-top:14%}.stage .hand .hp .pc{font-size:15px}
+.board.mini .pc{font-size:clamp(12px,4vw,19px)}.board.mini .pc.two{font-size:clamp(7px,2.3vw,11px)}
+.hp.sel .pc{filter:drop-shadow(0 0 3px #3f8f7a) brightness(1.08)}

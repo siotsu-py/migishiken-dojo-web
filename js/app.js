@@ -742,7 +742,7 @@
 
   function pieceEl(pc) {
     const name = S.pieceName(pc);
-    return h('div', { class: 'pc' + (pc.c === S.W ? ' g' : '') + (pc.p ? ' pr' : '') + (name.length > 1 ? ' two' : '') }, name);
+    return h('div', { class: 'pc t-' + pc.t + (pc.c === S.W ? ' g' : '') + (pc.p ? ' pr' : '') + (name.length > 1 ? ' two' : '') }, name);
   }
   function handEl(pos, c) {
     const el = h('div', { class: 'hand ' + (c === S.B ? 'sente' : 'gote') }, h('span', { class: 'who' }, (c === S.B ? '☗ ' : '☖ ') + (c === ME() ? 'あなた' : '相手') + (c === S.B ? '（先手）' : '（後手）')));
