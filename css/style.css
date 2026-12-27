@@ -364,3 +364,6 @@ html[data-theme=dark] .ttl-mode{color:#143129}
 .stars{display:inline-flex;gap:1px;vertical-align:middle;font-size:.85rem;line-height:1}.stars i{font-style:normal;color:var(--hair);text-shadow:1px 1px 1px var(--sl),-1px -1px 1px var(--sd)}.stars i.f{color:#e0a92e;text-shadow:none}
 .badge.pass,html[data-theme=dark] .badge.pass{background:var(--mint);color:#fff;box-shadow:none;font-weight:700}html[data-theme=dark] .badge.pass{color:#143129}
 .btn.exam{color:var(--mint-d);font-weight:700}
+
+/* 「やってはいけない手」の説明が出ているあいだは、吹き出しを広げて盤を少し小さくする */
+.stage.warn .st-msg{flex:0 0 min(150px,26dvh)}.stage.warn .st-msg .bubble .guide{display:none}

@@ -739,7 +739,7 @@
       if (T.mode === 'study') { markSeen(); renderTrain(); }
       autoGote();
     } else if (T.mode === 'study') {
-      T.msg = 'そこではないですよ〜。光っているマスを見てくださいね。次の一手は ' + T.line.jp[T.ply] + ' です。'; T.msgCls = 'ng'; T.badSq = mv.to;
+      T.msg = ngMsg(mv) || 'そこではないですよ〜。光っているマスを見てくださいね。次の一手は ' + T.line.jp[T.ply] + ' です。'; T.msgCls = 'ng'; T.badSq = mv.to;
       renderTrain();
     } else {
       T.miss++; T.missHere++; T.msgCls = 'ng'; T.praise = null;
@@ -751,10 +751,14 @@
         const later = T.line.mvs.findIndex((m, i) => i > T.ply && T.line.positions[i].turn === ME() && S.sameMove(mv, m));
         if (later > 0) T.msg = 'おしい！ ' + T.line.jp[later] + ' は、このあとで指す手です。順番が大事なので、いまは先に指しておく手がありますよ。' + (T.missHere === 2 ? '（光っている駒を動かします）' : '');
       }
+      T.msg = ngMsg(mv) || T.msg;
       T.badSq = mv.to;
       renderTrain();
     }
   }
+  // この局面で「やってはいけない手」（定跡データの ngs）
+  const ngHere = () => { if (!T.line) return []; const k = T.line.usi.slice(0, T.ply).join(' '); return (DATA.ngs || []).filter(g => g.after === k); };
+  const ngMsg = mv => { const u = S.toUsi(mv), g = ngHere().find(x => x.move === u); return g ? '⚠ ' + g.name + ' は、ここで「やってはいけない手」です。' + g.text : null; };
   function onCell(f, r) {
     if (T.count) { T.countSq = { f, r }; renderTrain(); return; } // 数えるモード中は駒を動かさない
     if (!userTurn()) return;
@@ -860,7 +864,7 @@
     let guide = null;
     if (T.mode === 'study') { // ガイド: 次の手を光らせて、自分で指してもらう
       if (T.ply === n) guide = 'ここまでです、おつかれさまでした！ 次は「練習」で、ガイドなしで指してみましょう♪';
-      else if (pos.turn === ME()) { const e = l.mvs[T.ply]; guide = '次の一手は ' + l.jp[T.ply] + ' です。' + (e.drop ? '持ち駒の' + S.KANJI[e.drop] + 'を選んで、光っているマスに打ってくださいね。' : '光っている駒を、光っているマスへ動かしてくださいね。'); }
+      else if (pos.turn === ME()) { const e = l.mvs[T.ply], ng = ngHere(); if (ng.length && !T.msg) note = (note ? note + '\n' : '') + '⚠ ここで ' + ng.map(g => g.name).join(' や ') + ' は「やってはいけない手」です。ためしに指すと理由が出ます。'; guide = '次の一手は ' + l.jp[T.ply] + ' です。' + (e.drop ? '持ち駒の' + S.KANJI[e.drop] + 'を選んで、光っているマスに打ってくださいね。' : '光っている駒を、光っているマスへ動かしてくださいね。'); }
       else guide = '相手の手を見てみましょう…';
     }
     const cleanEnd = T.done && T.miss === 0 && !T.hinted;
@@ -918,7 +922,7 @@
           note ? h('div', { class: noteCls, style: 'white-space:pre-line' }, rich(note)) : null,
           T.ply === n && l.verdict ? h('div', { class: 'muted', style: 'margin-top:4px' }, rich('結論：' + l.verdict)) : null,
           matEl));
-      el.append(h('div', { class: 'stage' + (fl ? ' flip' : '') },
+      el.append(h('div', { class: 'stage' + (fl ? ' flip' : '') + (T.msg && T.msg.startsWith('⚠') ? ' warn' : '') },
         h('div', { class: 'st-top' }, h('b', { class: 'st-title' }, title),
           h('div', { class: 'seg' }, h('button', { class: T.mode === 'study' ? 'on' : '', onclick: () => openLine(l.id, 'study') }, 'ガイド'), h('button', { class: T.mode === 'drill' ? 'on' : '', onclick: () => openLine(l.id, 'drill') }, '練習'))),
         h('div', { class: 'st-prog' }, h('div', { class: 'bar' }, h('i', { style: 'width:' + (T.ply / n * 100) + '%' })), h('span', { class: 'prog-mini' }, T.ply + ' / ' + n + ' 手' + (T.mode === 'drill' ? '　ミス ' + T.miss : ''))),

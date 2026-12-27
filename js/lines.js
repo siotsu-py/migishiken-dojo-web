@@ -1220,5 +1220,15 @@
     });
   }
 
-  root.JOSEKI = { goalHours: 10, chapters, lines, forms, detectForm, formTrack };
+  /* この局面でやってはいけない手。after: 初手からの手順（この局面で）, move: やってはいけない手。
+   * 定跡の手を間違えてこの手を指したときに、理由を説明する。ガイドでは名前だけ先に知らせる。 */
+  const ngs = [
+    { after: '7g7f 3c3d', move: '7i6h', name: '▲6八銀',
+      text: '△8八角成と、角をただで取られます。8八の角を守っていた7九の銀が動いたうえ、その銀が飛車の横の利きもさえぎるからです。角どうしが向かい合っている間は、角を守る駒を動かさないのが鉄則です。' },
+    { after: '7g7f 3c3d', move: '2h7h', name: '▲7八飛',
+      text: '飛車が2八を離れると、△8八角成▲同銀から△4五角と打たれます。2七と6七を同時にねらわれて受けが難しく、歩を損しやすい形です。角を交換できる形では、飛車を動かす前に「角を打たれるすき」を確かめましょう。' },
+    { after: '7g7f 3c3d 2g2f 5c5d', move: '8h2b+', name: '▲2二角成',
+      text: '角を交換して▲5三角と打ちたくなりますが、△4二角と合わせられると、また交換するしかなく馬は作れません。打った1手のぶん損をします。角を打ち込む前に「成って安全に帰れる場所があるか」を確かめましょう。' },
+  ];
+  root.JOSEKI = { goalHours: 10, chapters, lines, forms, detectForm, formTrack, ngs };
 })(typeof window !== 'undefined' ? window : globalThis);

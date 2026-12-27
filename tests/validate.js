@@ -85,5 +85,15 @@ if (hours !== D.goalHours) fail('章の目安時間の合計 ' + hours + ' が�
   if (S.isLegal(p, S.parseUsi('2h2c'))) fail('飛び越えは非合法');
 })();
 
+// やってはいけない手: 手順と手が合法で、その局面が定跡に出てきて、定跡の手とは違うこと
+for (const g of D.ngs || []) {
+  let pos = S.initial(), ok = true;
+  for (const u of g.after.split(' ')) { const m = S.parseUsi(u); if (!S.isLegal(pos, m)) { ok = false; break; } pos = S.apply(pos, m); }
+  if (!ok || !S.isLegal(pos, S.parseUsi(g.move))) { fail('ngs: 不正な手順 ' + g.after + ' / ' + g.move); continue; }
+  const hit = D.lines.filter(l => (l.moves + ' ').startsWith(g.after + ' '));
+  if (!hit.length) fail('ngs: 定跡に出てこない局面 ' + g.after);
+  if (hit.some(l => l.moves.split(' ')[g.after.split(' ').length] === g.move)) fail('ngs: 定跡の手と同じ ' + g.move);
+  if (!g.name || !g.text) fail('ngs: name/text がない ' + g.move);
+}
 if (errors) { console.error(errors + ' 件のエラー'); process.exit(1); }
 console.log('OK: ' + D.lines.length + ' ライン / ' + D.chapters.length + ' 章 すべて合法・レパートリー一意');
