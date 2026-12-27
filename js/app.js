@@ -584,8 +584,9 @@
     const el = $('#view-tree'); el.innerHTML = '';
     const root = { kids: new Map(), lines: [] };
     const rootG = { kids: new Map(), lines: [] }; // 後手番のラインは別の木にする
+    const rootB = {}; // 別レパートリー（第12章）は、指し方ごとに別の木にする
     for (const l of LINES) {
-      let n = l.side === 'gote' ? rootG : root;
+      let n = l.rep ? (rootB[l.rep] || (rootB[l.rep] = { kids: new Map(), lines: [] })) : l.side === 'gote' ? rootG : root;
       l.usi.forEach((u, i) => { if (!n.kids.has(u)) n.kids.set(u, { kids: new Map(), lines: [], jp: l.jp[i], ply: i + 1 }); n = n.kids.get(u); n.lines.push(l); });
       n.leaf = l;
     }
@@ -610,7 +611,8 @@
     el.append(h('div', { class: 'card' }, h('h2', {}, '分岐ツリー'),
       h('p', { class: 'muted' }, '相手（後手）の指し手によってどこで枝分かれするかの全体図です。青い枝が相手の選択。ラインを押すと盤面で確認できます。'),
       h('div', { class: 'legend' }, h('span', { class: 'leaf lv0' }, '未学習'), h('span', { class: 'leaf lv1' }, 'ガイド済み'), h('span', { class: 'leaf lv2' }, '練習中'), h('span', { class: 'leaf lv3' }, '習得')),
-      h('div', { class: 'tree', style: 'margin-top:12px;overflow-x:auto' }, h('h3', { class: 'sec' }, 'あなたが先手番'), build(root), h('h3', { class: 'sec' }, 'あなたが後手番'), build(rootG))));
+      h('div', { class: 'tree', style: 'margin-top:12px;overflow-x:auto' }, h('h3', { class: 'sec' }, 'あなたが先手番'), build(root), h('h3', { class: 'sec' }, 'あなたが後手番'), build(rootG),
+        Object.values(rootB).flatMap((r, i) => [h('h3', { class: 'sec' }, '第12章 玉を固めてから攻める右四間' + (i ? '（別の指し方）' : '')), build(r)]))));
   }
 
   /* ---------- 「なぜその手か」を助ける道具：利きを数える・駒の損得・形勢・目指す形 ---------- */

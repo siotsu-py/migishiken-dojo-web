@@ -23,7 +23,7 @@ for (const l of D.lines) {
     const m = S.parseUsi(u);
     if (!S.isLegal(pos, m)) { fail(l.id + ': ' + (i + 1) + '手目 ' + u + ' が非合法\n' + S.toText(pos)); throw new Error('stop'); }
     if (pos.turn === me) {
-      const key = (l.side || 'sente') + ':' + usi.slice(0, i).join(' ');
+      const key = (l.rep || l.side || 'sente') + ':' + usi.slice(0, i).join(' '); // rep: 別レパートリー（同じ局面で違う手を選んでよい）
       if (senteChoice.has(key) && senteChoice.get(key).u !== u) fail(l.id + ': ' + (i + 1) + '手目の先手の手が ' + senteChoice.get(key).id + ' と食い違う');
       senteChoice.set(key, { u, id: l.id });
     }
